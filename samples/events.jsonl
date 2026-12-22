@@ -1,0 +1,13 @@
+{"event_id": "EV-0001", "serial": "PCB-0001", "lot": "L-26A", "station": "ICT-02", "rail_mv": 5010, "idle_ma": 25}
+{"event_id": "EV-0002", "serial": "PCB-0002", "lot": "L-26A", "station": "ICT-01", "rail_mv": 4981, "idle_ma": 22}
+{"event_id": "EV-0003", "serial": "PCB-0003", "lot": "L-26A", "station": "ICT-02", "rail_mv": 4630, "idle_ma": 19}
+{"event_id": "EV-0004", "serial": "PCB-0004", "lot": "L-26A", "station": "ICT-01", "rail_mv": 5020, "idle_ma": 45}
+{"event_id": "EV-0005", "serial": "PCB-0005", "lot": "L-26A", "station": "ICT-02", "rail_mv": 4989, "idle_ma": 20}
+{"event_id": "EV-0006", "serial": "PCB-0006", "lot": "L-26A", "station": "ICT-01", "rail_mv": 5015, "idle_ma": 53}
+{"event_id": "EV-0007", "serial": "PCB-0007", "lot": "L-26B", "station": "ICT-02", "rail_mv": 5044, "idle_ma": 29}
+{"event_id": "EV-0008", "serial": "PCB-0008", "lot": "L-26B", "station": "ICT-01", "rail_mv": 4985, "idle_ma": 32}
+{"event_id": "EV-0009", "serial": "PCB-0003", "lot": "L-26A", "station": "ICT-02", "rail_mv": 4982, "idle_ma": 32}
+{"event_id": "EV-0010", "serial": "PCB-0009", "lot": "L-26B", "station": "ICT-01", "rail_mv": 5310, "idle_ma": 51}
+{"event_id": "EV-0011", "serial": "PCB-0010", "lot": "L-26B", "station": "ICT-02", "rail_mv": 5061, "idle_ma": 28}
+{"event_id": "EV-0012", "serial": "PCB-0011", "lot": "L-26B", "station": "ICT-01", "rail_mv": 4990, "idle_ma": 39}
+{"event_id": "EV-0013", "serial": "PCB-0012", "lot": "L-26B", "station": "ICT-02", "rail_mv": 4750, "idle_ma": 12}
