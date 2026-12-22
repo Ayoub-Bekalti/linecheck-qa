@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LineCheck · Board inspection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#142942;font:15px/1.45 system-ui,sans-serif}
+header{background:#102641;color:#fff}header div,main{max-width:1180px;margin:auto;padding:20px 4%}
+header div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{font-size:21px;letter-spacing:-.7px}strong:before{content:'◩';color:#43d8b8;margin-right:10px}
+h1{font-size:30px;letter-spacing:-1px;margin:6px 0 0}h2{font-size:18px;margin:0}
+p,small,label{color:#536678}p{margin:4px 0 18px}
+section,article{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:20px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+b{display:block;font-size:32px;font-weight:650;letter-spacing:-1px}
+section{margin:16px 0}form{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px}
+label{font-size:13px;flex:1;min-width:100px}input,select,button{padding:10px;border:1px solid #bac8d2;border-radius:6px;font:inherit;color:inherit;background:#fff}
+input{display:block;width:100%;margin-top:5px;font-size:14px}button{background:#125577;color:white;border:0;cursor:pointer;font-weight:600}
+button:hover{background:#153851}output{display:block;margin-top:10px;font-weight:600}output:empty{display:none}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:15px;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:#536678;font-size:12px;background:#f3f5f8}td,th{padding:10px;border-bottom:1px solid #edf1f5}
+.PASS{color:#08725d}.HOLD{color:#a54e12}td:last-child{font-weight:bold}td:first-child{font-family:monospace}
+@media(max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}article,section{padding:14px}header div{font-size:13px}h1{font-size:25px}}
+</style>
+<header><div><strong>LineCheck</strong><span>End-of-line testing &nbsp; / &nbsp; Simulation</span></div></header>
+<main>
+<h1>Board inspection</h1>
+<p>5 V controller board &nbsp; · &nbsp; One warehouse release per serial number</p>
+<div class="stats">
+<article>Boards tested<b id="units">–</b><small id="tests"></small></article>
+<article>First-pass yield<b id="yield">–</b><small id="first"></small></article>
+<article>Released<b class="PASS" id="released">–</b><small>In finished goods</small></article>
+<article>On hold<b class="HOLD" id="held">–</b><small>Awaiting retest</small></article>
+</div>
+<section><div class="bar"><h2>Record a test</h2><small id="limits"></small></div>
+<form>
+<label>Event ID<input name="event_id" value="EV-0014" required></label>
+<label>Serial<input name="serial" value="PCB-0006" required></label>
+<label>Lot<input name="lot" value="L-26A" required></label>
+<label>Station<input name="station" value="ICT-01" required></label>
+<label>Rail (mV)<input type="number" min="0" name="rail_mv" value="4990" required></label>
+<label>Idle (mA)<input type="number" min="0" name="idle_ma" value="32" required></label>
+<button>Run test</button></form>
+<output aria-live="polite"></output></section>
+<section>
+<div class="bar"><h2>Inspection history</h2><select aria-label="Filter results"><option value="">All results</option><option>HOLD</option><option>PASS</option></select></div>
+<div style="overflow:auto"><table><thead><tr><th>Event</th><th>Serial</th><th>Lot</th><th>Station</th><th>Rail (mV)</th><th>Idle (mA)</th><th>Outside limits</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), set=(id,x)=>$('#'+id).textContent=x;
+let historyRows=[];
+function draw(){
+ const body=$('tbody');body.replaceChildren();
+ for(const r of historyRows){
+  if($('select').value && $('select').value!==r.result)continue;
+  const row=body.insertRow();
+  for(const x of [r.event_id,r.serial,r.lot,r.station,r.rail_mv,r.idle_ma,r.reasons.map(k=>k==='rail_mv'?'Rail':'Idle').join(' + ')||'—',r.result])row.insertCell().textContent=x;
+  row.lastChild.className=r.result;
+ }
+}
+async function refresh(){
+ const r=await (await fetch('/api/report')).json();
+ for(const key of ['units','released','held'])set(key,r[key]);
+ set('yield',r.fpy===null?'—':r.fpy+'%');set('tests',r.tests+' test events');
+ set('first',r.first_pass+' of '+r.units+' on first test');
+ set('limits','Rail '+r.limits.rail_mv.join('–')+' mV   ·   Idle '+r.limits.idle_ma.join('–')+' mA');
+ historyRows=r.history; draw();
+}
+$('select').onchange=draw;
+const error=()=>{$('output').textContent='Check the local server and refresh to confirm the latest result.'};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const event=Object.fromEntries(new FormData(e.target));
+ for(const k of ['rail_mv','idle_ma'])event[k]=Number(event[k]);
+ try{
+  const res=await fetch('/api/tests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event)});
+  const r=await res.json();
+  $('output').textContent=r.error||[r.serial,r.result,r.replay?'Replay ignored':r.result==='PASS'?'Released once':'Retest with a new event ID'].join(' · ');
+  await refresh();
+ }catch{error()}
+}; refresh().catch(error);
+</script>
+</html>
